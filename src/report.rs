@@ -57,6 +57,31 @@ pub fn create(s: &Snapshot) -> Result<String, String> {
         if s.admin { "Evet" } else { "Hayir" }
     ));
 
+
+    let info = crate::systeminfo::collect();
+
+    text.push_str("\nSISTEM BILGILERI\n");
+
+    text.push_str(&format!(
+        "Windows: {}\n",
+        info.windows
+    ));
+
+    text.push_str(&format!(
+        "Islemci: {}\n",
+        info.cpu
+    ));
+
+    text.push_str(&format!(
+        "Mimari: {}\n",
+        info.architecture
+    ));
+
+    text.push_str(&format!(
+        "Ekran Karti: {}\n",
+        s.gpu
+    ));
+
     text.push_str("\nDISKLER\n");
 
     for (name, total, free) in crate::clean::drives() {

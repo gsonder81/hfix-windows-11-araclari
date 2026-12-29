@@ -46,14 +46,30 @@ pub fn collect() -> SystemInfo {
 
     let product = registry_value(key, "ProductName");
     let display = registry_value(key, "DisplayVersion");
-    let build = registry_value(key, "CurrentBuildNumber");
+    let build_text = registry_value(key, "CurrentBuildNumber");
 
-    let windows = format!(
-        "{} {} (Build {})",
-        product,
-        display,
-        build
-    );
+    let build = build_text.parse::<u32>().unwrap_or(0);
+
+    let windows_name = if build >= 22000 {
+        "Windows 11"
+    } else if build >= 10240 {
+        "Windows 10"
+    } else if !product.is_empty() {
+        product.as_str()
+    } else {
+        "Windows (sürüm belirlenemedi)"
+    };
+
+    let windows = if build > 0 {
+        format!(
+            "{} {} (Build {})",
+            windows_name,
+            display,
+            build
+        )
+    } else {
+        windows_name.to_string()
+    };
 
     let cpu = std::env::var("PROCESSOR_IDENTIFIER")
         .unwrap_or_else(|_| "Unknown".to_string());
