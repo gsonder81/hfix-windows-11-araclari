@@ -360,6 +360,46 @@ pub fn show(
                                 disk.health
                             )
                         );
+
+                        match level {
+                            crate::hardware::HealthLevel::Healthy => {
+                                ui.label(
+                                    lang::t(
+                                        "Windows bu diski sağlıklı bildiriyor.",
+                                        "Windows reports this disk as healthy."
+                                    )
+                                );
+                            }
+
+                            crate::hardware::HealthLevel::Warning => {
+                                ui.colored_label(
+                                    colors.orange,
+                                    lang::t(
+                                        "Disk durumunu kontrol edin ve önemli dosyalarınızı yedekleyin.",
+                                        "Check disk status and back up important files."
+                                    )
+                                );
+                            }
+
+                            crate::hardware::HealthLevel::Critical => {
+                                ui.colored_label(
+                                    colors.red,
+                                    lang::t(
+                                        "Kritik disk uyarısı! Önemli verilerinizi yedekleyin.",
+                                        "Critical disk warning! Back up important data."
+                                    )
+                                );
+                            }
+
+                            crate::hardware::HealthLevel::Unknown => {
+                                ui.label(
+                                    lang::t(
+                                        "Disk sağlığı doğrulanamadı.",
+                                        "Disk health could not be verified."
+                                    )
+                                );
+                            }
+                        }
                     });
 
                     ui.add_space(8.0);
