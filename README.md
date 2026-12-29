@@ -1,5 +1,22 @@
 # HFix Windows 11 Araçları
 
+## Proje Yönetimi
+
+**Proje sorumlusu ve bakımcısı:** Önder ALTUNER
+
+**GitHub:** [gsonder81](https://github.com/gsonder81)
+
+**Proje deposu:** [HFix Windows 11 Araçları](https://github.com/gsonder81/hfix-windows-11-araclari)
+
+HFix, Windows bakım, güvenlik ve optimizasyon
+araçlarını tek uygulamada birleştirmeyi hedefleyen
+açık kaynak bir projedir.
+
+Mevcut kaynak kodun önceki geliştiricilerine ait
+telif ve lisans bildirimleri korunur.
+
+
+
 Windows 11 için **ücretsiz ve açık kaynak** bakım, hızlandırma ve güvenlik aracı. Çalışan programları ve ağ kullanımını izler, RAM ve disk temizler, Windows'un telemetri ve reklam ayarlarını tek tıkla kapatır, başlangıç programlarını, zamanlanmış görevleri ve servisleri yönetir, şüpheli dosya ve ayarları tarar. Tek bir `.exe` dosyasıdır; reklam, deneme süresi ve hesap yoktur.
 
 *English: [HFix Windows 11 Tools](#english) — a free, open-source Windows 11 optimizer, debloater and system monitor.*

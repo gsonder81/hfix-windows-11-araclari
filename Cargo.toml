@@ -1,7 +1,8 @@
 [package]
+authors = ["Önder ALTUNER"]
 description = "HFix Windows 11 Araclari: Windows 11 icin bakim ve hizlandirma araci"
 license = "MIT"
-repository = "https://github.com/saffetcelik/hfix-windows-11-araclari"
+repository = "https://github.com/gsonder81/hfix-windows-11-araclari"
 name = "hfixwin11"
 version = "1.1.1"
 edition = "2021"
