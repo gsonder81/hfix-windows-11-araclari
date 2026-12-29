@@ -423,6 +423,62 @@ pub fn show(
  
             ui.add_space(20.0);
  
+
+            ui.heading(
+                lang::t("Sistem Raporu", "System Report")
+            );
+
+            ui.add_space(8.0);
+
+            crate::card(ui).show(ui, |ui| {
+                ui.label(
+                    lang::t(
+                        "Bilgisayarınızın mevcut durumunu raporlayın.",
+                        "Generate a report of your computer's current status."
+                    )
+                );
+
+                ui.add_space(8.0);
+
+                if ui.button(
+                    lang::t(
+                        "Raporu Kaydet",
+                        "Save Report"
+                    )
+                ).clicked() {
+                    match crate::report::create(s) {
+                        Ok(path) => {
+                            ui.ctx().data_mut(|data| {
+                                data.insert_temp(
+                                    egui::Id::new("hfix_report_status"),
+                                    path
+                                );
+                            });
+                        }
+                        Err(e) => {
+                            ui.ctx().data_mut(|data| {
+                                data.insert_temp(
+                                    egui::Id::new("hfix_report_status"),
+                                    e
+                                );
+                            });
+                        }
+                    }
+                }
+
+                let status = ui.ctx().data(|data| {
+                    data.get_temp::<String>(
+                        egui::Id::new("hfix_report_status")
+                    )
+                });
+
+                if let Some(status) = status {
+                    ui.label(status);
+                }
+            });
+
+            ui.add_space(20.0);
+
             ui.heading(
                 lang::t("Hızlı İşlemler", "Quick Actions")
             );

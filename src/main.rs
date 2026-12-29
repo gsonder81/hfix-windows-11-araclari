@@ -12,6 +12,7 @@ mod lang;
 mod mon;
 mod reg;
 mod risk;
+mod report;
 mod tray;
 mod tweak;
 mod ui4;
