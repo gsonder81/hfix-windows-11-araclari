@@ -2,6 +2,7 @@
 //! HFix Windows 11 Araçları — süreç, ağ, RAM, güç, başlangıç, disk, hızlandırma ve risk taraması.
 
 mod apps;
+mod dashboard;
 mod cfg;
 mod clean;
 mod fonts;
@@ -139,7 +140,7 @@ fn main() {
         .and_then(|i| args.get(i + 1))
         .and_then(|v| v.parse::<usize>().ok())
         .and_then(|i| Tab::ALL.get(i).copied())
-        .unwrap_or(Tab::Procs);
+        .unwrap_or(Tab::Dashboard);
     // Test: --goruntu <dosya.bmp> pencerenin goruntusunu kaydedip kapanir.
     let shot = args
         .iter()
@@ -407,7 +408,8 @@ impl Tab {
     ];
 
     /// Yan menu: (bolum basligi TR, EN, sekmeler).
-    const NAV: [(&'static str, &'static str, &'static [Tab]); 5] = [
+    const NAV: [(&'static str, &'static str, &'static [Tab]); 6] = [
+        ("ANA SAYFA", "HOME", &[Tab::Dashboard]),
         ("İZLEME", "MONITOR", &[Tab::Procs, Tab::Net, Tab::Mem]),
         ("HIZLANDIRMA", "SPEED UP", &[Tab::Boost, Tab::Power, Tab::Startup, Tab::Services]),
         ("BAKIM", "MAINTENANCE", &[Tab::Disk, Tab::Programs, Tab::Repair]),
@@ -417,6 +419,7 @@ impl Tab {
 
     fn title(self) -> &'static str {
         match self {
+            Tab::Dashboard => lang::t("Ana Panel", "Dashboard"),
             Tab::Procs => lang::t("Süreçler", "Processes"),
             Tab::Net => lang::t("Ağ", "Network"),
             Tab::Mem => lang::t("Bellek", "Memory"),
@@ -436,6 +439,7 @@ impl Tab {
 
     fn hint(self) -> &'static str {
         match self {
+            Tab::Dashboard => lang::t("Bilgisayarınızın genel durumu ve hızlı işlemler", "Computer overview and quick actions"),
             Tab::Procs => lang::t(
                 "Çalışan programlar; işlemci, bellek, disk ve ağ kullanımı",
                 "Running programs; CPU, memory, disk and network use",
@@ -544,7 +548,7 @@ impl App {
             shared,
             tx,
             cfg,
-            tab: Tab::Procs,
+            tab: Tab::Dashboard,
             sort: SortCol::Cpu,
             desc: true,
             filter: String::new(),
@@ -1198,6 +1202,7 @@ impl eframe::App for App {
             egui::TopBottomPanel::bottom("bottom").show(ctx, |ui| self.bottom_bar(ui, &s, &rows));
         }
         egui::CentralPanel::default().show(ctx, |ui| match self.tab {
+            Tab::Dashboard => dashboard::show(ui, &s, &mut self.tab),
             Tab::Procs => self.table(ui, &rows, false),
             Tab::Net => {
                 let c = pal(ui);
