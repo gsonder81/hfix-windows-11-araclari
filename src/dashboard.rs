@@ -192,6 +192,66 @@ pub fn show(
             ui.add_space(20.0);
  
 
+
+            ui.heading(
+                lang::t("Sistem Bilgileri", "System Information")
+            );
+
+            ui.add_space(10.0);
+
+            crate::card(ui).show(ui, |ui| {
+
+                let computer = std::env::var("COMPUTERNAME")
+                    .unwrap_or_else(|_| "-".to_string());
+
+                ui.label(format!(
+                    "{}: {}",
+                    lang::t("Bilgisayar", "Computer"),
+                    computer
+                ));
+
+                ui.label(format!(
+                    "{}: {}",
+                    lang::t("İşletim sistemi", "Operating System"),
+                    "Windows"
+                ));
+
+                ui.label(format!(
+                    "{}: {}",
+                    lang::t("İşlemci frekansı", "CPU Frequency"),
+                    s.freq
+                ));
+
+                ui.label(format!(
+                    "{}: {}",
+                    lang::t("Toplam RAM", "Total RAM"),
+                    fb(s.mem_total as f64)
+                ));
+
+                ui.label(format!(
+                    "{}: {}",
+                    lang::t("Ekran kartı", "Graphics Card"),
+                    if s.gpu.is_empty() {
+                        "-"
+                    } else {
+                        &s.gpu
+                    }
+                ));
+
+                ui.label(format!(
+                    "{}: {}",
+                    lang::t("Yönetici yetkisi", "Administrator"),
+                    if s.admin {
+                        lang::t("Var", "Yes")
+                    } else {
+                        lang::t("Yok", "No")
+                    }
+                ));
+
+            });
+
+            ui.add_space(20.0);
+
             ui.heading(
                 lang::t("Disk Durumu", "Disk Status")
             );
