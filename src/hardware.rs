@@ -76,3 +76,57 @@ ConvertTo-Json -Compress
 
     disks
 }
+
+
+use std::sync::{Arc, Mutex};
+
+#[derive(Clone, Default)]
+pub struct ScanState {
+    pub running: bool,
+    pub completed: bool,
+    pub disks: Vec<DiskInfo>,
+    pub error: Option<String>,
+}
+
+pub type SharedScan = Arc<Mutex<ScanState>>;
+
+pub fn new_scan() -> SharedScan {
+    Arc::new(Mutex::new(ScanState::default()))
+}
+
+pub fn start_scan(shared: SharedScan, ctx: eframe::egui::Context) {
+    {
+        let mut state = match shared.lock() {
+            Ok(s) => s,
+            Err(_) => return,
+        };
+
+        if state.running {
+            return;
+        }
+
+        state.running = true;
+        state.completed = false;
+        state.error = None;
+    }
+
+    std::thread::spawn(move || {
+        let disks = scan();
+
+        if let Ok(mut state) = shared.lock() {
+            state.running = false;
+            state.completed = true;
+
+            if disks.is_empty() {
+                state.error = Some(
+                    "Disk bilgileri okunamadı veya disk bulunamadı."
+                        .to_string()
+                );
+            } else {
+                state.disks = disks;
+            }
+        }
+
+        ctx.request_repaint();
+    });
+}

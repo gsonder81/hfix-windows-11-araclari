@@ -267,6 +267,7 @@ pub fn show(
             ui.add_space(20.0);
 
 
+
             ui.heading(
                 lang::t(
                     "Donanım Tanılama",
@@ -276,71 +277,95 @@ pub fn show(
 
             ui.add_space(10.0);
 
-            let cache_id =
-                egui::Id::new("hfix_hardware_cache");
+            let scan_id = egui::Id::new("hfix_hardware_scan");
 
-            let mut disks = ui.ctx().data(|data| {
-                data.get_temp::<Vec<crate::hardware::DiskInfo>>(
-                    cache_id
-                )
+            let shared = ui.ctx().data_mut(|data| {
+                if let Some(state) =
+                    data.get_temp::<crate::hardware::SharedScan>(scan_id)
+                {
+                    state
+                } else {
+                    let state = crate::hardware::new_scan();
+
+                    data.insert_temp(scan_id, state.clone());
+
+                    crate::hardware::start_scan(
+                        state.clone(),
+                        ui.ctx().clone()
+                    );
+
+                    state
+                }
             });
 
-            if disks.is_none() {
-                let fresh = crate::hardware::scan();
+            let state = shared.lock()
+                .map(|s| s.clone())
+                .unwrap_or_default();
 
-                ui.ctx().data_mut(|data| {
-                    data.insert_temp(
-                        cache_id,
-                        fresh.clone()
+            if state.running {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label(
+                        lang::t(
+                            "Donanım bilgileri taranıyor...",
+                            "Scanning hardware information..."
+                        )
                     );
                 });
-
-                disks = Some(fresh);
             }
 
-            if ui.button(
-                lang::t(
-                    "Donanım Bilgilerini Yenile",
-                    "Refresh Hardware Information"
+            if let Some(error) = &state.error {
+                ui.colored_label(
+                    colors.orange,
+                    error
+                );
+            }
+
+            if state.completed {
+                for disk in &state.disks {
+                    crate::card(ui).show(ui, |ui| {
+                        ui.label(
+                            RichText::new(&disk.name)
+                                .strong()
+                                .size(16.0)
+                        );
+
+                        ui.label(format!(
+                            "{}: {}",
+                            lang::t("Tür", "Type"),
+                            disk.media_type
+                        ));
+
+                        ui.label(format!(
+                            "{}: {}",
+                            lang::t("Kapasite", "Capacity"),
+                            disk.size
+                        ));
+
+                        ui.label(format!(
+                            "{}: {}",
+                            lang::t("Durum", "Status"),
+                            disk.health
+                        ));
+                    });
+
+                    ui.add_space(8.0);
+                }
+            }
+
+            if ui.add_enabled(
+                !state.running,
+                egui::Button::new(
+                    lang::t(
+                        "Donanımı Yeniden Tara",
+                        "Rescan Hardware"
+                    )
                 )
             ).clicked() {
-                let fresh = crate::hardware::scan();
-
-                ui.ctx().data_mut(|data| {
-                    data.insert_temp(cache_id, fresh.clone());
-                });
-
-                disks = Some(fresh);
-            }
-
-            for disk in disks.unwrap_or_default() {
-                crate::card(ui).show(ui, |ui| {
-                    ui.label(
-                        RichText::new(&disk.name)
-                            .strong()
-                            .size(16.0)
-                    );
-
-                    ui.label(format!(
-                        "{}: {}",
-                        lang::t("Tür", "Type"),
-                        disk.media_type
-                    ));
-
-                    ui.label(format!(
-                        "{}: {}",
-                        lang::t("Kapasite", "Capacity"),
-                        disk.size
-                    ));
-
-                    ui.label(format!(
-                        "{}: {}",
-                        lang::t("Durum", "Status"),
-                        disk.health
-                    ));
-                });
-
-                ui.add_space(8.0);
+                crate::hardware::start_scan(
+                    shared.clone(),
+                    ui.ctx().clone()
+                );
             }
 
             ui.add_space(20.0);
