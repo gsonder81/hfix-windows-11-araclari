@@ -21,6 +21,7 @@ mod ui3;
 mod sig;
 mod stamp;
 mod startup;
+mod systeminfo;
 mod svc;
 mod tasks;
 mod ui;

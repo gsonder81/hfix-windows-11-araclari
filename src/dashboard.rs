@@ -210,10 +210,24 @@ pub fn show(
                     computer
                 ));
 
+                let info = crate::systeminfo::collect();
+
                 ui.label(format!(
                     "{}: {}",
                     lang::t("İşletim sistemi", "Operating System"),
-                    "Windows"
+                    info.windows
+                ));
+
+                ui.label(format!(
+                    "{}: {}",
+                    lang::t("İşlemci modeli", "CPU Model"),
+                    info.cpu
+                ));
+
+                ui.label(format!(
+                    "{}: {}",
+                    lang::t("Mimari", "Architecture"),
+                    info.architecture
                 ));
 
                 ui.label(format!(
