@@ -1,3 +1,4 @@
+use std::os::windows::process::CommandExt;
 use std::process::Command;
 
 #[derive(Clone, Default)]
@@ -16,6 +17,7 @@ ConvertTo-Json -Compress
 "#;
 
     let output = Command::new("powershell")
+          .creation_flags(0x0800_0000)
         .args([
             "-NoProfile",
             "-NonInteractive",

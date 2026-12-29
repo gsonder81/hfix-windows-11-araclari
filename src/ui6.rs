@@ -176,7 +176,25 @@ impl App {
                         ))
                         .clicked()
                     {
-                        console("HFix DISM", "dism /online /cleanup-image /startcomponentcleanup");
+                        self.repair_job(ui.ctx(), || {
+                            match win::run_code(
+                                "dism",
+                                &["/online", "/cleanup-image", "/startcomponentcleanup"],
+                            ) {
+                                Some((0, output)) => (
+                                    true,
+                                    format!("DISM tamamlandı.\\n{}", output),
+                                ),
+                                Some((code, output)) => (
+                                    false,
+                                    format!("DISM başarısız. Hata kodu: {}\\n{}", code, output),
+                                ),
+                                None => (
+                                    false,
+                                    "DISM başlatılamadı.".to_string(),
+                                ),
+                            }
+                        });
                     }
                 });
             });
