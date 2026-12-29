@@ -308,12 +308,12 @@ pub fn show(
                 action_button(
                     &mut cols[1],
                     lang::t(
-                        "Sürücü Güncelleme",
-                        "Driver Update"
+                        "Program Yönetimi",
+                        "Program Management"
                     ),
                     lang::t(
-                        "Donanım sürücülerini kontrol edin",
-                        "Check hardware drivers"
+                        "Yüklü programları görüntüleyin",
+                        "View installed applications"
                     ),
                     Tab::Programs,
                     next_tab,
@@ -322,12 +322,12 @@ pub fn show(
                 action_button(
                     &mut cols[0],
                     lang::t(
-                        "Yazılım Güncelleme",
-                        "Software Update"
+                        "Yüklü Programlar",
+                        "Installed Programs"
                     ),
                     lang::t(
-                        "Program güncellemelerini kontrol edin",
-                        "Check application updates"
+                        "Programları yönetin",
+                        "Manage applications"
                     ),
                     Tab::Programs,
                     next_tab,

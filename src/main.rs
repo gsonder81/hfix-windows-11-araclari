@@ -796,7 +796,7 @@ impl App {
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
         ui.with_layout(egui::Layout::top_down_justified(egui::Align::Min), |ui| {
             ui.add_space(if short { 4.0 } else { 10.0 });
-            ui.label(RichText::new("HFix").size(22.0).strong());
+            ui.label(RichText::new("◆ HFix Ultimate").size(23.0).strong().color(crate::accent()));
             ui.label(RichText::new(lang::t("Windows 11 Araçları", "Windows 11 Tools")).weak());
             let update_ready = update::info().phase == update::Phase::Ready;
             for (section_tr, section_en, tabs) in Tab::NAV {
@@ -804,13 +804,34 @@ impl App {
                 ui.label(RichText::new(lang::t(section_tr, section_en)).small().weak());
                 ui.add_space(2.0);
                 for t in tabs {
-                    let mut text = RichText::new(t.title()).size(15.0);
+                    let symbol = match t {
+                        Tab::Dashboard => "⌂",
+                        Tab::Procs => "▣",
+                        Tab::Net => "◎",
+                        Tab::Mem => "▤",
+                        Tab::Boost => "⚡",
+                        Tab::Power => "◉",
+                        Tab::Startup => "↗",
+                        Tab::Services => "⚙",
+                        Tab::Disk => "▥",
+                        Tab::Programs => "▦",
+                        Tab::Repair => "✚",
+                        Tab::Risk => "◆",
+                        Tab::Log => "≡",
+                        Tab::Settings => "⚙",
+                        Tab::About => "ⓘ",
+                        _ => "•",
+                    };
+                    let mut text = RichText::new(format!("{}  {}", symbol, t.title())).size(15.0);
                     // Dikkat isteyen sayfalari renkle belirt.
                     if *t == Tab::Risk && s.suspicious > 0 {
                         text = text.color(c.red);
                     }
                     if *t == Tab::About && update_ready {
                         text = text.color(c.green);
+                    }
+                    if self.tab == *t {
+                        text = text.color(crate::accent()).strong();
                     }
                     if ui.selectable_label(self.tab == *t, text).on_hover_text(t.hint()).clicked() {
                         self.tab = *t;
@@ -1196,7 +1217,7 @@ impl eframe::App for App {
         };
 
         egui::SidePanel::left("nav")
-            .exact_width(204.0)
+            .exact_width(240.0)
             .resizable(false)
             .show(ctx, |ui| self.nav(ui, &s));
         egui::TopBottomPanel::top("top").show(ctx, |ui| self.top_bar(ui, &s));
