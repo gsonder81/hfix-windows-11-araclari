@@ -372,6 +372,7 @@ pub fn rate(b: f64) -> String {
 
 #[derive(PartialEq, Clone, Copy)]
 pub enum Tab {
+    Dashboard,
     Procs,
     Net,
     Mem,
@@ -390,7 +391,7 @@ pub enum Tab {
 
 impl Tab {
     /// `--tab N` test secenegi bu siraya gore sayar.
-    const ALL: [Tab; 14] = [
+    const ALL: [Tab; 15] = [
         Tab::Procs,
         Tab::Net,
         Tab::Mem,
@@ -405,6 +406,7 @@ impl Tab {
         Tab::Settings,
         Tab::About,
         Tab::Repair,
+        Tab::Dashboard,
     ];
 
     /// Yan menu: (bolum basligi TR, EN, sekmeler).
