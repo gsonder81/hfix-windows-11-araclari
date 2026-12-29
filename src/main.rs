@@ -1256,7 +1256,63 @@ impl eframe::App for App {
             Tab::Programs => self.programs_tab(ui),
             Tab::Power => self.power_tab(ui, &s),
             Tab::Settings => self.settings_tab(ui),
-            Tab::About => self.about_tab(ui),
+            Tab::About => {
+                crate::card(ui).show(ui, |ui| {
+                    ui.heading(
+                        lang::t(
+                            "HFix Proje Bilgileri",
+                            "HFix Project Information"
+                        )
+                    );
+
+                    ui.add_space(8.0);
+
+                    ui.label(
+                        lang::t(
+                            "Proje sorumlusu ve bakımcısı",
+                            "Project maintainer"
+                        )
+                    );
+
+                    ui.label(
+                        RichText::new("Önder ALTUNER")
+                            .size(20.0)
+                            .strong()
+                            .color(crate::accent())
+                    );
+
+                    ui.add_space(8.0);
+
+                    ui.label(format!(
+                        "{}: {}",
+                        lang::t("Sürüm", "Version"),
+                        env!("CARGO_PKG_VERSION")
+                    ));
+
+                    ui.label(format!(
+                        "{}: {}",
+                        lang::t("Lisans", "License"),
+                        "MIT"
+                    ));
+
+                    ui.label(
+                        "github.com/gsonder81/hfix-windows-11-araclari"
+                    );
+
+                    ui.add_space(6.0);
+
+                    ui.label(
+                        lang::t(
+                            "Önceki geliştiricilerin telif ve lisans bildirimleri korunur.",
+                            "Previous contributors' copyright and license notices are preserved."
+                        )
+                    );
+                });
+
+                ui.add_space(12.0);
+
+                self.about_tab(ui);
+            },
             Tab::Repair => self.repair_tab(ui, &s),
             Tab::Log => {
                 egui::ScrollArea::vertical().show(ui, |ui| {
