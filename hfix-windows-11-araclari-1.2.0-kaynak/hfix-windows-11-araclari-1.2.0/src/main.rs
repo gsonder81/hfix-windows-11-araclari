@@ -2,6 +2,7 @@
 //! HFix Windows 11 Araçları — süreç, ağ, RAM, güç, başlangıç, disk, hızlandırma ve risk taraması.
 
 mod apps;
+mod dashboard;
 mod cfg;
 mod clean;
 mod drvupdate;
