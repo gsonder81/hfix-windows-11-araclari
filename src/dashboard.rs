@@ -191,6 +191,86 @@ pub fn show(
  
             ui.add_space(20.0);
  
+
+            ui.heading(
+                lang::t("Disk Durumu", "Disk Status")
+            );
+
+            ui.add_space(10.0);
+
+            for (name, total, free) in crate::clean::drives() {
+                if total == 0 {
+                    continue;
+                }
+
+                let used = total.saturating_sub(free);
+                let ratio = (used as f32 / total as f32)
+                    .clamp(0.0, 1.0);
+
+                let color = crate::heat(
+                    colors,
+                    ratio * 100.0,
+                    75.0,
+                    90.0
+                );
+
+                crate::card(ui).show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.label(
+                            RichText::new(&name)
+                                .size(17.0)
+                                .strong()
+                        );
+
+                        ui.label(format!(
+                            "{} / {}",
+                            fb(used as f64),
+                            fb(total as f64)
+                        ));
+                    });
+
+                    ui.add_space(6.0);
+
+                    ui.add(
+                        egui::ProgressBar::new(ratio)
+                            .fill(color)
+                            .show_percentage()
+                            .desired_width(ui.available_width())
+                    );
+
+                    ui.add_space(4.0);
+
+                    ui.label(format!(
+                        "{}: {}",
+                        lang::t("Boş alan", "Free space"),
+                        fb(free as f64)
+                    ));
+
+                    if ratio >= 0.85 {
+                        ui.colored_label(
+                            colors.orange,
+                            lang::t(
+                                "Disk doluluk oranı yüksek.",
+                                "Disk usage is high."
+                            )
+                        );
+                    }
+                });
+
+                ui.add_space(8.0);
+            }
+
+            if ui.button(
+                lang::t(
+                    "Disk Temizliğini Aç",
+                    "Open Disk Cleanup"
+                )
+            ).clicked() {
+                *next_tab = Tab::Disk;
+            }
+
+            ui.add_space(20.0);
+
             ui.heading(
                 lang::t("Canlı Performans", "Live Performance")
             );
