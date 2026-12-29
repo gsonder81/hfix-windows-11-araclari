@@ -6,6 +6,7 @@ pub struct Notice {
     pub title: &'static str,
     pub detail: &'static str,
     pub color: Color32,
+    pub target: Option<crate::Tab>,
 }
 
 pub fn collect(s: &Snapshot, ui: &egui::Ui) -> Vec<Notice> {
@@ -22,6 +23,7 @@ pub fn collect(s: &Snapshot, ui: &egui::Ui) -> Vec<Notice> {
                 "Risk Analizi bölümünden inceleyin.",
                 "Review them in Risk Analysis."
             ),
+            target: Some(crate::Tab::Risk),
             color: colors.red,
         });
     }
@@ -36,6 +38,7 @@ pub fn collect(s: &Snapshot, ui: &egui::Ui) -> Vec<Notice> {
                 "Süreçler bölümünü kontrol edin.",
                 "Check the Processes page."
             ),
+            target: Some(crate::Tab::Procs),
             color: colors.orange,
         });
     }
@@ -53,7 +56,8 @@ pub fn collect(s: &Snapshot, ui: &egui::Ui) -> Vec<Notice> {
                     "Bellek bölümünü kontrol edin.",
                     "Check the Memory page."
                 ),
-                color: colors.orange,
+                target: Some(crate::Tab::Mem),
+            color: colors.orange,
             });
         }
     }
@@ -68,6 +72,7 @@ pub fn collect(s: &Snapshot, ui: &egui::Ui) -> Vec<Notice> {
                 "İmzasız olmak tek başına zararlı olduğu anlamına gelmez.",
                 "Unsigned does not necessarily mean malicious."
             ),
+            target: Some(crate::Tab::Risk),
             color: colors.orange,
         });
     }
@@ -82,6 +87,7 @@ pub fn collect(s: &Snapshot, ui: &egui::Ui) -> Vec<Notice> {
                 "Bazı işlemler yönetici yetkisi gerektirebilir.",
                 "Some operations may require administrator privileges."
             ),
+            target: Some(crate::Tab::Settings),
             color: colors.blue,
         });
     }
@@ -89,7 +95,7 @@ pub fn collect(s: &Snapshot, ui: &egui::Ui) -> Vec<Notice> {
     notices
 }
 
-pub fn show(ui: &mut egui::Ui, s: &Snapshot) {
+pub fn show(ui: &mut egui::Ui, s: &Snapshot, next_tab: &mut crate::Tab) {
     let notices = collect(s, ui);
 
     crate::card(ui).show(ui, |ui| {
@@ -114,6 +120,14 @@ pub fn show(ui: &mut egui::Ui, s: &Snapshot) {
                         .small()
                         .weak()
                 );
+
+                if let Some(target) = notice.target {
+                    if ui.button(
+                        lang::t("İncele", "Review")
+                    ).clicked() {
+                        *next_tab = target;
+                    }
+                }
 
                 ui.add_space(8.0);
             }
