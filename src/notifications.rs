@@ -1,0 +1,122 @@
+use eframe::egui::{self, Color32, RichText};
+
+use crate::{lang, Snapshot};
+
+pub struct Notice {
+    pub title: &'static str,
+    pub detail: &'static str,
+    pub color: Color32,
+}
+
+pub fn collect(s: &Snapshot, ui: &egui::Ui) -> Vec<Notice> {
+    let colors = crate::pal(ui);
+    let mut notices = Vec::new();
+
+    if s.suspicious > 0 {
+        notices.push(Notice {
+            title: lang::t(
+                "Şüpheli süreçler",
+                "Suspicious processes"
+            ),
+            detail: lang::t(
+                "Risk Analizi bölümünden inceleyin.",
+                "Review them in Risk Analysis."
+            ),
+            color: colors.red,
+        });
+    }
+
+    if s.cpu >= 85.0 {
+        notices.push(Notice {
+            title: lang::t(
+                "Yüksek işlemci kullanımı",
+                "High CPU usage"
+            ),
+            detail: lang::t(
+                "Süreçler bölümünü kontrol edin.",
+                "Check the Processes page."
+            ),
+            color: colors.orange,
+        });
+    }
+
+    if s.mem_total > 0 {
+        let ratio = s.mem_used as f32 / s.mem_total as f32;
+
+        if ratio >= 0.90 {
+            notices.push(Notice {
+                title: lang::t(
+                    "Yüksek bellek kullanımı",
+                    "High memory usage"
+                ),
+                detail: lang::t(
+                    "Bellek bölümünü kontrol edin.",
+                    "Check the Memory page."
+                ),
+                color: colors.orange,
+            });
+        }
+    }
+
+    if s.unsigned > 0 {
+        notices.push(Notice {
+            title: lang::t(
+                "İmzasız süreçler",
+                "Unsigned processes"
+            ),
+            detail: lang::t(
+                "İmzasız olmak tek başına zararlı olduğu anlamına gelmez.",
+                "Unsigned does not necessarily mean malicious."
+            ),
+            color: colors.orange,
+        });
+    }
+
+    if !s.admin {
+        notices.push(Notice {
+            title: lang::t(
+                "Sınırlı yetki",
+                "Limited privileges"
+            ),
+            detail: lang::t(
+                "Bazı işlemler yönetici yetkisi gerektirebilir.",
+                "Some operations may require administrator privileges."
+            ),
+            color: colors.blue,
+        });
+    }
+
+    notices
+}
+
+pub fn show(ui: &mut egui::Ui, s: &Snapshot) {
+    let notices = collect(s, ui);
+
+    crate::card(ui).show(ui, |ui| {
+        if notices.is_empty() {
+            ui.colored_label(
+                crate::pal(ui).green,
+                lang::t(
+                    "Mevcut ölçümlerde bildirim bulunmuyor.",
+                    "No notifications based on current measurements."
+                )
+            );
+        } else {
+            for notice in notices {
+                ui.label(
+                    RichText::new(notice.title)
+                        .strong()
+                        .color(notice.color)
+                );
+
+                ui.label(
+                    RichText::new(notice.detail)
+                        .small()
+                        .weak()
+                );
+
+                ui.add_space(8.0);
+            }
+        }
+    });
+}

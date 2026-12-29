@@ -10,6 +10,7 @@ mod icon;
 mod install;
 mod lang;
 mod mon;
+mod notifications;
 mod reg;
 mod risk;
 mod report;

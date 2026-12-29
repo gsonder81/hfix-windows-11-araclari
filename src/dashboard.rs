@@ -480,6 +480,17 @@ pub fn show(
             ui.add_space(20.0);
 
 
+
+            ui.heading(
+                lang::t("Bildirim Merkezi", "Notification Center")
+            );
+
+            ui.add_space(8.0);
+
+            crate::notifications::show(ui, s);
+
+            ui.add_space(20.0);
+
             ui.heading(
                 lang::t("Akıllı Öneriler", "Smart Recommendations")
             );
