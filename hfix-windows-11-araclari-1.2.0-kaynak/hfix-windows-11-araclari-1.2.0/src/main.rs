@@ -377,6 +377,7 @@ pub fn rate(b: f64) -> String {
 
 #[derive(PartialEq, Clone, Copy)]
 pub enum Tab {
+    Dashboard,
     Procs,
     Net,
     Mem,
