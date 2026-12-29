@@ -1,99 +1,240 @@
-use eframe::egui::{self, RichText};
-
+use eframe::egui::{self, Color32, RichText};
+ 
 use crate::{
     fb, lang, pal, rate, Snapshot, Tab,
 };
-
+ 
+fn metric_card(
+    ui: &mut egui::Ui,
+    title: &str,
+    value: &str,
+    subtitle: &str,
+    progress: Option<f32>,
+    color: Color32,
+) {
+    crate::card(ui).show(ui, |ui| {
+        ui.set_min_width(220.0);
+ 
+        ui.label(
+            RichText::new(title)
+                .size(14.0)
+                .weak()
+        );
+ 
+        ui.add_space(6.0);
+ 
+        ui.label(
+            RichText::new(value)
+                .size(27.0)
+                .strong()
+                .color(color)
+        );
+ 
+        ui.add_space(5.0);
+ 
+        if let Some(p) = progress {
+            ui.add(
+                egui::ProgressBar::new(p.clamp(0.0, 1.0))
+                    .fill(color)
+                    .desired_width(ui.available_width())
+            );
+        }
+ 
+        ui.add_space(4.0);
+ 
+        ui.label(
+            RichText::new(subtitle)
+                .size(12.0)
+                .weak()
+        );
+    });
+}
+ 
+fn action_button(
+    ui: &mut egui::Ui,
+    title: &str,
+    description: &str,
+    target: Tab,
+    next_tab: &mut Tab,
+) {
+    crate::card(ui).show(ui, |ui| {
+        ui.set_min_width(220.0);
+ 
+        if ui
+            .add_sized(
+                [ui.available_width(), 34.0],
+                egui::Button::new(
+                    RichText::new(title).strong()
+                )
+            )
+            .clicked()
+        {
+            *next_tab = target;
+        }
+ 
+        ui.add_space(4.0);
+ 
+        ui.label(
+            RichText::new(description)
+                .size(12.0)
+                .weak()
+        );
+    });
+}
+ 
 pub fn show(
     ui: &mut egui::Ui,
     s: &Snapshot,
     next_tab: &mut Tab,
 ) {
     let colors = pal(ui);
-
-    egui::ScrollArea::vertical().show(ui, |ui| {
-        ui.heading(
-            lang::t("HFix Kontrol Merkezi", "HFix Control Center")
-        );
-
-        ui.label(lang::t(
-            "Bilgisayarınızın genel durumunu görüntüleyin.",
-            "View your computer's overall status.",
-        ));
-
-        ui.add_space(15.0);
-
-        ui.heading(lang::t("Sistem Durumu", "System Status"));
-
-        ui.add_space(8.0);
-
-        ui.columns(2, |cols| {
-            cols[0].group(|ui| {
-                ui.label(RichText::new("CPU").strong().size(18.0));
-
-                ui.heading(format!("{:.1}%", s.cpu));
-
-                ui.add(
-                    egui::ProgressBar::new(
-                        (s.cpu / 100.0).clamp(0.0, 1.0)
+ 
+    egui::ScrollArea::vertical()
+        .auto_shrink([false, false])
+        .show(ui, |ui| {
+ 
+            ui.add_space(10.0);
+ 
+            ui.heading(
+                RichText::new(
+                    lang::t(
+                        "HFix Kontrol Merkezi",
+                        "HFix Control Center"
                     )
-                    .show_percentage()
+                )
+                .size(28.0)
+                .strong()
+            );
+ 
+            ui.label(
+                lang::t(
+                    "Bilgisayarınızın durumunu izleyin ve bakım araçlarını yönetin.",
+                    "Monitor your computer and manage maintenance tools."
+                )
+            );
+ 
+            ui.add_space(18.0);
+ 
+            ui.heading(
+                lang::t("Sistem Durumu", "System Status")
+            );
+ 
+            ui.add_space(10.0);
+ 
+            let cpu = (s.cpu / 100.0).clamp(0.0, 1.0);
+ 
+            let memory = if s.mem_total > 0 {
+                (s.mem_used as f32 / s.mem_total as f32)
+                    .clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+ 
+            ui.columns(2, |cols| {
+ 
+                metric_card(
+                    &mut cols[0],
+                    "CPU",
+                    &format!("{:.1}%", s.cpu),
+                    &format!("{} MHz", s.freq),
+                    Some(cpu),
+                    crate::heat(colors, s.cpu, 60.0, 85.0),
+                );
+ 
+                metric_card(
+                    &mut cols[1],
+                    lang::t("Bellek", "Memory"),
+                    &format!("{:.1}%", memory * 100.0),
+                    &format!(
+                        "{} / {}",
+                        fb(s.mem_used as f64),
+                        fb(s.mem_total as f64)
+                    ),
+                    Some(memory),
+                    crate::heat(
+                        colors,
+                        memory * 100.0,
+                        70.0,
+                        90.0
+                    ),
                 );
             });
-
-            cols[1].group(|ui| {
-                ui.label(
-                    RichText::new(
-                        lang::t("Bellek", "Memory")
-                    )
-                    .strong()
-                    .size(18.0)
-                );
-
-                let used = s.mem_used as f32;
-                let total = s.mem_total.max(1) as f32;
-
-                let ratio = (used / total).clamp(0.0, 1.0);
-
-                ui.heading(format!("{:.1}%", ratio * 100.0));
-
-                ui.add(
-                    egui::ProgressBar::new(ratio)
-                        .show_percentage()
-                );
-
-                ui.label(format!(
-                    "{} / {}",
-                    fb(s.mem_used as f64),
-                    fb(s.mem_total as f64)
-                ));
-            });
-        });
-
-        ui.add_space(12.0);
-
-        ui.columns(2, |cols| {
-            cols[0].group(|ui| {
-                ui.heading(lang::t("Ağ", "Network"));
-
-                ui.label(format!(
-                    "{}: {}",
+ 
+            ui.add_space(12.0);
+ 
+            ui.columns(2, |cols| {
+ 
+                metric_card(
+                    &mut cols[0],
                     lang::t("İndirme", "Download"),
-                    rate(s.net_down)
-                ));
-
-                ui.label(format!(
-                    "{}: {}",
-                    lang::t("Yükleme", "Upload"),
-                    rate(s.net_up)
-                ));
-            });
-
-            cols[1].group(|ui| {
-                ui.heading(
-                    lang::t("Güvenlik", "Security")
+                    &format!("{}", crate::zero(rate(s.net_down))),
+                    lang::t(
+                        "Anlık ağ indirme hızı",
+                        "Current download speed"
+                    ),
+                    None,
+                    colors.blue,
                 );
-
+ 
+                metric_card(
+                    &mut cols[1],
+                    lang::t("Yükleme", "Upload"),
+                    &format!("{}", crate::zero(rate(s.net_up))),
+                    lang::t(
+                        "Anlık ağ yükleme hızı",
+                        "Current upload speed"
+                    ),
+                    None,
+                    colors.green,
+                );
+            });
+ 
+            ui.add_space(20.0);
+ 
+            ui.heading(
+                lang::t("Canlı Performans", "Live Performance")
+            );
+ 
+            ui.add_space(8.0);
+ 
+            crate::card(ui).show(ui, |ui| {
+                ui.label(
+                    lang::t("İşlemci kullanımı", "CPU Usage")
+                );
+ 
+                crate::chart(
+                    ui,
+                    &s.cpu_hist,
+                    colors.blue,
+                    440.0,
+                    65.0
+                );
+ 
+                ui.add_space(8.0);
+ 
+                ui.label(
+                    lang::t("Bellek kullanımı", "Memory Usage")
+                );
+ 
+                crate::chart(
+                    ui,
+                    &s.mem_hist,
+                    colors.green,
+                    440.0,
+                    65.0
+                );
+            });
+ 
+            ui.add_space(20.0);
+ 
+            ui.heading(
+                lang::t("Güvenlik Durumu", "Security Status")
+            );
+ 
+            ui.add_space(8.0);
+ 
+            crate::card(ui).show(ui, |ui| {
+ 
                 if s.suspicious > 0 {
                     ui.colored_label(
                         colors.red,
@@ -101,10 +242,10 @@ pub fn show(
                             "{} {}",
                             s.suspicious,
                             lang::t(
-                                "şüpheli süreç",
-                                "suspicious processes"
+                                "şüpheli süreç tespit edildi",
+                                "suspicious processes detected"
                             )
-                        ),
+                        )
                     );
                 } else {
                     ui.colored_label(
@@ -112,10 +253,10 @@ pub fn show(
                         lang::t(
                             "Şüpheli süreç bildirilmedi",
                             "No suspicious processes reported"
-                        ),
+                        )
                     );
                 }
-
+ 
                 if s.unsigned > 0 {
                     ui.colored_label(
                         colors.orange,
@@ -126,60 +267,87 @@ pub fn show(
                                 "imzasız süreç",
                                 "unsigned processes"
                             )
-                        ),
+                        )
                     );
                 }
+ 
+                if ui.button(
+                    lang::t(
+                        "Risk Analizini Aç",
+                        "Open Risk Analysis"
+                    )
+                ).clicked() {
+                    *next_tab = Tab::Risk;
+                }
             });
+ 
+            ui.add_space(20.0);
+ 
+            ui.heading(
+                lang::t("Hızlı İşlemler", "Quick Actions")
+            );
+ 
+            ui.add_space(10.0);
+ 
+            ui.columns(2, |cols| {
+ 
+                action_button(
+                    &mut cols[0],
+                    lang::t(
+                        "Disk Temizliği",
+                        "Disk Cleanup"
+                    ),
+                    lang::t(
+                        "Gereksiz dosyaları analiz edin",
+                        "Analyze unnecessary files"
+                    ),
+                    Tab::Disk,
+                    next_tab,
+                );
+ 
+                action_button(
+                    &mut cols[1],
+                    lang::t(
+                        "Sürücü Güncelleme",
+                        "Driver Update"
+                    ),
+                    lang::t(
+                        "Donanım sürücülerini kontrol edin",
+                        "Check hardware drivers"
+                    ),
+                    Tab::DriverUpdate,
+                    next_tab,
+                );
+ 
+                action_button(
+                    &mut cols[0],
+                    lang::t(
+                        "Yazılım Güncelleme",
+                        "Software Update"
+                    ),
+                    lang::t(
+                        "Program güncellemelerini kontrol edin",
+                        "Check application updates"
+                    ),
+                    Tab::SoftUpdate,
+                    next_tab,
+                );
+ 
+                action_button(
+                    &mut cols[1],
+                    lang::t(
+                        "Sistem Onarımı",
+                        "System Repair"
+                    ),
+                    lang::t(
+                        "Windows onarım araçlarını açın",
+                        "Open Windows repair tools"
+                    ),
+                    Tab::Repair,
+                    next_tab,
+                );
+            });
+ 
+            ui.add_space(20.0);
         });
-
-        ui.add_space(20.0);
-
-        ui.heading(
-            lang::t("Hızlı İşlemler", "Quick Actions")
-        );
-
-        ui.add_space(10.0);
-
-        ui.columns(2, |cols| {
-            if cols[0]
-                .button(lang::t(
-                    "Disk Temizliği",
-                    "Disk Cleanup"
-                ))
-                .clicked()
-            {
-                *next_tab = Tab::Disk;
-            }
-
-            if cols[1]
-                .button(lang::t(
-                    "Risk Analizi",
-                    "Risk Analysis"
-                ))
-                .clicked()
-            {
-                *next_tab = Tab::Risk;
-            }
-
-            if cols[0]
-                .button(lang::t(
-                    "Programlar",
-                    "Programs"
-                ))
-                .clicked()
-            {
-                *next_tab = Tab::Programs;
-            }
-
-            if cols[1]
-                .button(lang::t(
-                    "Sistem Onarımı",
-                    "System Repair"
-                ))
-                .clicked()
-            {
-                *next_tab = Tab::Repair;
-            }
-        });
-    });
 }
