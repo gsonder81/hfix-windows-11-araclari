@@ -266,6 +266,85 @@ pub fn show(
 
             ui.add_space(20.0);
 
+
+            ui.heading(
+                lang::t(
+                    "Donanım Tanılama",
+                    "Hardware Diagnostics"
+                )
+            );
+
+            ui.add_space(10.0);
+
+            let cache_id =
+                egui::Id::new("hfix_hardware_cache");
+
+            let mut disks = ui.ctx().data(|data| {
+                data.get_temp::<Vec<crate::hardware::DiskInfo>>(
+                    cache_id
+                )
+            });
+
+            if disks.is_none() {
+                let fresh = crate::hardware::scan();
+
+                ui.ctx().data_mut(|data| {
+                    data.insert_temp(
+                        cache_id,
+                        fresh.clone()
+                    );
+                });
+
+                disks = Some(fresh);
+            }
+
+            if ui.button(
+                lang::t(
+                    "Donanım Bilgilerini Yenile",
+                    "Refresh Hardware Information"
+                )
+            ).clicked() {
+                let fresh = crate::hardware::scan();
+
+                ui.ctx().data_mut(|data| {
+                    data.insert_temp(cache_id, fresh.clone());
+                });
+
+                disks = Some(fresh);
+            }
+
+            for disk in disks.unwrap_or_default() {
+                crate::card(ui).show(ui, |ui| {
+                    ui.label(
+                        RichText::new(&disk.name)
+                            .strong()
+                            .size(16.0)
+                    );
+
+                    ui.label(format!(
+                        "{}: {}",
+                        lang::t("Tür", "Type"),
+                        disk.media_type
+                    ));
+
+                    ui.label(format!(
+                        "{}: {}",
+                        lang::t("Kapasite", "Capacity"),
+                        disk.size
+                    ));
+
+                    ui.label(format!(
+                        "{}: {}",
+                        lang::t("Durum", "Status"),
+                        disk.health
+                    ));
+                });
+
+                ui.add_space(8.0);
+            }
+
+            ui.add_space(20.0);
+
             ui.heading(
                 lang::t("Disk Durumu", "Disk Status")
             );

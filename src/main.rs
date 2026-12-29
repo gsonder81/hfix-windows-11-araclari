@@ -6,6 +6,7 @@ mod dashboard;
 mod cfg;
 mod clean;
 mod fonts;
+mod hardware;
 mod icon;
 mod install;
 mod lang;
