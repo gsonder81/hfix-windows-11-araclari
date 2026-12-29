@@ -315,7 +315,7 @@ pub fn show(
                         "Donanım sürücülerini kontrol edin",
                         "Check hardware drivers"
                     ),
-                    Tab::DriverUpdate,
+                    Tab::Programs,
                     next_tab,
                 );
  
@@ -329,7 +329,7 @@ pub fn show(
                         "Program güncellemelerini kontrol edin",
                         "Check application updates"
                     ),
-                    Tab::SoftUpdate,
+                    Tab::Programs,
                     next_tab,
                 );
  
