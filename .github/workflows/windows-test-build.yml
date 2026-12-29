@@ -1,0 +1,62 @@
+name: HFix Windows Test Build
+
+on:
+  push:
+    branches:
+      - Gelistirme
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-test-build:
+    name: Build HFix Windows EXE
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Show Rust version
+        run: |
+          rustc --version
+          cargo --version
+
+      - name: Check source code
+        run: cargo check --locked
+
+      - name: Run tests
+        run: cargo test --locked
+
+      - name: Build release EXE
+        run: cargo build --release --locked
+
+      - name: Verify EXE
+        shell: pwsh
+        run: |
+          $exe = "target\release\HFixWin11.exe"
+
+          if (!(Test-Path $exe)) {
+            throw "HFixWin11.exe was not created."
+          }
+
+          $file = Get-Item $exe
+
+          Write-Host "EXE created successfully"
+          Write-Host "File: $($file.FullName)"
+          Write-Host "Size: $($file.Length) bytes"
+
+          $hash = Get-FileHash $exe -Algorithm SHA256
+          Write-Host "SHA256: $($hash.Hash)"
+
+      - name: Upload Windows EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: HFix-Windows-Test-EXE
+          path: target/release/HFixWin11.exe
+          if-no-files-found: error
+          retention-days: 14
