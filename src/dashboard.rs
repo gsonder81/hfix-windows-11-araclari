@@ -210,7 +210,16 @@ pub fn show(
                     computer
                 ));
 
-                let info = crate::systeminfo::collect();
+                let info = ui.ctx().data_mut(|data| {
+                    let id = egui::Id::new("hfix_cached_system_info");
+                    if let Some(info) = data.get_temp::<crate::systeminfo::SystemInfo>(id) {
+                        info
+                    } else {
+                        let info = crate::systeminfo::collect();
+                        data.insert_temp(id, info.clone());
+                        info
+                    }
+                });
 
                 ui.label(format!(
                     "{}: {}",

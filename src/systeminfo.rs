@@ -1,3 +1,4 @@
+use std::os::windows::process::CommandExt;
 use std::process::Command;
 
 #[derive(Default, Clone)]
@@ -10,6 +11,7 @@ pub struct SystemInfo {
 
 fn command_output(program: &str, args: &[&str]) -> String {
     Command::new(program)
+        .creation_flags(0x0800_0000)
         .args(args)
         .output()
         .ok()
