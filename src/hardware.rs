@@ -124,9 +124,28 @@ pub fn start_scan(shared: SharedScan, ctx: eframe::egui::Context) {
                 );
             } else {
                 state.disks = disks;
+                state.error = None;
             }
         }
 
         ctx.request_repaint();
     });
+}
+
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum HealthLevel {
+    Healthy,
+    Warning,
+    Critical,
+    Unknown,
+}
+
+pub fn health_level(value: &str) -> HealthLevel {
+    match value.trim().to_ascii_lowercase().as_str() {
+        "healthy" => HealthLevel::Healthy,
+        "warning" => HealthLevel::Warning,
+        "unhealthy" => HealthLevel::Critical,
+        _ => HealthLevel::Unknown,
+    }
 }

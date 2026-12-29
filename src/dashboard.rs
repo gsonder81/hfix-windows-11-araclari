@@ -342,11 +342,24 @@ pub fn show(
                             disk.size
                         ));
 
-                        ui.label(format!(
-                            "{}: {}",
-                            lang::t("Durum", "Status"),
-                            disk.health
-                        ));
+                        let level =
+                            crate::hardware::health_level(&disk.health);
+
+                        let color = match level {
+                            crate::hardware::HealthLevel::Healthy => colors.green,
+                            crate::hardware::HealthLevel::Warning => colors.orange,
+                            crate::hardware::HealthLevel::Critical => colors.red,
+                            crate::hardware::HealthLevel::Unknown => ui.visuals().text_color(),
+                        };
+
+                        ui.colored_label(
+                            color,
+                            format!(
+                                "{}: {}",
+                                lang::t("Durum", "Status"),
+                                disk.health
+                            )
+                        );
                     });
 
                     ui.add_space(8.0);

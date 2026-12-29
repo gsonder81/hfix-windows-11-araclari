@@ -13,6 +13,46 @@ pub fn collect(s: &Snapshot, ui: &egui::Ui) -> Vec<Notice> {
     let colors = crate::pal(ui);
     let mut notices = Vec::new();
 
+
+    let scan_id = egui::Id::new("hfix_hardware_scan");
+
+    let shared = ui.ctx().data(|data| {
+        data.get_temp::<crate::hardware::SharedScan>(scan_id)
+    });
+
+    if let Some(shared) = shared {
+        if let Ok(state) = shared.lock() {
+            let has_critical = state.disks.iter().any(|disk| {
+                crate::hardware::health_level(&disk.health)
+                    == crate::hardware::HealthLevel::Critical
+            });
+
+            let has_warning = state.disks.iter().any(|disk| {
+                crate::hardware::health_level(&disk.health)
+                    == crate::hardware::HealthLevel::Warning
+            });
+
+            if has_critical || has_warning {
+                notices.push(Notice {
+                    title: lang::t(
+                        "Disk sağlık uyarısı",
+                        "Disk health warning"
+                    ),
+                    detail: lang::t(
+                        "Donanım Tanılama bölümündeki disk durumlarını inceleyin.",
+                        "Review disk status in Hardware Diagnostics."
+                    ),
+                    target: Some(crate::Tab::Dashboard),
+                    color: if has_critical {
+                        colors.red
+                    } else {
+                        colors.orange
+                    },
+                });
+            }
+        }
+    }
+
     if s.suspicious > 0 {
         notices.push(Notice {
             title: lang::t(
