@@ -26,6 +26,14 @@ fn fallback_scan() -> Vec<DiskInfo> {
     };
 
     if !output.status.success() {
+        let path = std::env::temp_dir().join("HFix_Hardware_Fallback.log");
+        let message = format!(
+            "Fallback exit code: {:?}\nSTDERR:\n{}\nSTDOUT:\n{}",
+            output.status.code(),
+            String::from_utf8_lossy(&output.stderr),
+            String::from_utf8_lossy(&output.stdout)
+        );
+        let _ = std::fs::write(path, message);
         return Vec::new();
     }
 
