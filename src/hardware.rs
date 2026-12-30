@@ -29,7 +29,22 @@ ConvertTo-Json -Compress
 
     let output = match output {
         Ok(o) if o.status.success() => o,
-        _ => return Vec::new(),
+        Ok(o) => {
+            let path = std::env::temp_dir().join("HFix_Hardware_Error.log");
+            let message = format!(
+                "PowerShell exit code: {:?}\nSTDERR:\n{}\nSTDOUT:\n{}",
+                o.status.code(),
+                String::from_utf8_lossy(&o.stderr),
+                String::from_utf8_lossy(&o.stdout)
+            );
+            let _ = std::fs::write(path, message);
+            return Vec::new();
+        }
+        Err(e) => {
+            let path = std::env::temp_dir().join("HFix_Hardware_Error.log");
+            let _ = std::fs::write(path, format!("PowerShell start error: {}", e));
+            return Vec::new();
+        }
     };
 
     let text = String::from_utf8_lossy(&output.stdout);
@@ -37,7 +52,16 @@ ConvertTo-Json -Compress
     let value: serde_json::Value =
         match serde_json::from_str(&text) {
             Ok(v) => v,
-            Err(_) => return Vec::new(),
+            Err(e) => {
+                let path = std::env::temp_dir().join("HFix_Hardware_Error.log");
+                let message = format!(
+                    "JSON parse error: {}\nPowerShell output:\n{}",
+                    e,
+                    text
+                );
+                let _ = std::fs::write(path, message);
+                return Vec::new();
+            }
         };
 
     let items = if let Some(array) = value.as_array() {
