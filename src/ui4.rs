@@ -58,8 +58,54 @@ impl App {
             if !msg.is_empty() {
                 let _ = tx.send(Cmd::Note(msg));
             }
+            let scan_start = std::time::Instant::now();
+
+              {
+                  use std::io::Write;
+                  let path = std::env::temp_dir().join("HFix_Boost_Timing.log");
+                  if let Ok(mut file) = std::fs::OpenOptions::new()
+                      .create(true)
+                      .append(true)
+                      .open(path)
+                  {
+                      let _ = writeln!(file, "Settings scan started");
+                  }
+              }
+
+              {
+                  use std::io::Write;
+                  let path = std::env::temp_dir().join("HFix_Boost_Timing.log");
+                  if let Ok(mut file) = std::fs::OpenOptions::new()
+                      .create(true)
+                      .append(true)
+                      .open(path)
+                  {
+                      let _ = writeln!(file, "Settings scan started");
+                  }
+              }
             let on = states();
+            let settings_time = scan_start.elapsed();
+
+            let apps_start = std::time::Instant::now();
             let apps = if apps_too { Some(tweak::apps()) } else { None };
+            let apps_time = apps_start.elapsed();
+
+            {
+    use std::io::Write;
+    let path = std::env::temp_dir().join("HFix_Boost_Timing.log");
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+    {
+        let _ = writeln!(
+            file,
+            "HFix Boost Scan: settings={:?}, apps={:?}",
+            settings_time,
+            apps_time
+        );
+    }
+}
             if let Ok(mut g) = st.lock() {
                 g.on = on;
                 if let Some(a) = apps {

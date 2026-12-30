@@ -11,6 +11,7 @@ pub struct DiskInfo {
 
 pub fn scan() -> Vec<DiskInfo> {
     let script = r#"
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 Get-PhysicalDisk |
 Select-Object FriendlyName, MediaType, Size, HealthStatus |
 ConvertTo-Json -Compress
