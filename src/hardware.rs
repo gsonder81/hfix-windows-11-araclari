@@ -11,10 +11,11 @@ pub struct DiskInfo {
 
 pub fn scan() -> Vec<DiskInfo> {
     let script = r#"
+$ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-Get-PhysicalDisk |
-Select-Object FriendlyName, MediaType, Size, HealthStatus |
-ConvertTo-Json -Compress
+$disks = @(Get-PhysicalDisk | Select-Object FriendlyName, MediaType, Size, HealthStatus)
+$json = ConvertTo-Json -InputObject $disks -Compress -Depth 3
+[Console]::Out.WriteLine($json)
 "#;
 
     let output = Command::new("powershell")
