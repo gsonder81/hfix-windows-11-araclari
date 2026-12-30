@@ -46,6 +46,7 @@ fn fallback_scan() -> Vec<DiskInfo> {
         media_type: "Unknown".to_string(),
         size: item["Size"]
             .as_u64()
+            .or_else(|| item["Size"].as_str().and_then(|s| s.parse::<u64>().ok()))
             .map(|n| crate::fb(n as f64))
             .unwrap_or_else(|| "-".to_string()),
         health: "Unknown".to_string(),
