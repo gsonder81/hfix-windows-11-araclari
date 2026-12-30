@@ -9,6 +9,49 @@ pub struct DiskInfo {
     pub health: String,
 }
 
+
+fn fallback_scan() -> Vec<DiskInfo> {
+    let output = Command::new("powershell")
+        .creation_flags(0x0800_0000)
+        .args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "Get-WmiObject Win32_DiskDrive | Select-Object Model,Size,Status | ConvertTo-Json -Compress"
+        ])
+        .output();
+
+    let Ok(output) = output else {
+        return Vec::new();
+    };
+
+    if !output.status.success() {
+        return Vec::new();
+    }
+
+    let text = String::from_utf8_lossy(&output.stdout);
+
+    let Ok(value) = serde_json::from_str::<serde_json::Value>(&text) else {
+        return Vec::new();
+    };
+
+    let items = if let Some(a) = value.as_array() {
+        a.clone()
+    } else {
+        vec![value]
+    };
+
+    items.iter().map(|item| DiskInfo {
+        name: item["Model"].as_str().unwrap_or("Unknown").to_string(),
+        media_type: "Unknown".to_string(),
+        size: item["Size"]
+            .as_u64()
+            .map(|n| crate::fb(n as f64))
+            .unwrap_or_else(|| "-".to_string()),
+        health: "Unknown".to_string(),
+    }).collect()
+}
+
 pub fn scan() -> Vec<DiskInfo> {
     let script = r#"
 $ErrorActionPreference = 'Stop'
@@ -21,8 +64,11 @@ $json = ConvertTo-Json -InputObject $disks -Compress -Depth 3
     let output = Command::new("powershell")
           .creation_flags(0x0800_0000)
         .args([
+            "-NoLogo",
             "-NoProfile",
             "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
             "-Command",
             script
         ])
@@ -39,12 +85,12 @@ $json = ConvertTo-Json -InputObject $disks -Compress -Depth 3
                 String::from_utf8_lossy(&o.stdout)
             );
             let _ = std::fs::write(path, message);
-            return Vec::new();
+            return fallback_scan();
         }
         Err(e) => {
             let path = std::env::temp_dir().join("HFix_Hardware_Error.log");
             let _ = std::fs::write(path, format!("PowerShell start error: {}", e));
-            return Vec::new();
+            return fallback_scan();
         }
     };
 
@@ -61,7 +107,7 @@ $json = ConvertTo-Json -InputObject $disks -Compress -Depth 3
                     text
                 );
                 let _ = std::fs::write(path, message);
-                return Vec::new();
+                return fallback_scan();
             }
         };
 
