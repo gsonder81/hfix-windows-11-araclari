@@ -30,6 +30,8 @@ mod ui2;
 mod ui5;
 mod ui6;
 mod update;
+mod swupdate;
+mod drvupdate;
 mod win;
 
 use eframe::egui::{self, Color32, RichText};

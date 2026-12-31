@@ -50,6 +50,13 @@ struct DiskState {
 }
 
 #[derive(Default)]
+struct UpdateScanState {
+    busy: bool,
+    software: Option<Result<String, String>>,
+    drivers: Option<Result<String, String>>,
+}
+
+#[derive(Default)]
 struct ProgState {
     list: Vec<Program>,
     busy: bool,
@@ -70,6 +77,7 @@ pub struct State {
     show_manual: bool,
     disk: Arc<Mutex<DiskState>>,
     progs: Arc<Mutex<ProgState>>,
+    update_scan: Arc<Mutex<UpdateScanState>>,
     prog_filter: String,
     prog_by_size: bool,
     prog_confirm: Option<String>,
@@ -88,6 +96,7 @@ impl State {
             show_manual: false,
             disk: Arc::default(),
             progs: Arc::default(),
+            update_scan: Arc::default(),
             prog_filter: String::new(),
             prog_by_size: false,
             prog_confirm: None,
@@ -1063,6 +1072,68 @@ impl App {
         });
         ui.add_space(6.0);
         ui.separator();
+
+        ui.heading(t("Güncelleme Merkezi", "Update Center"));
+
+        let scan_state = self.ui.update_scan.clone();
+
+        let (scan_busy, software, drivers) = {
+            let s = scan_state.lock().unwrap();
+            (s.busy, s.software.clone(), s.drivers.clone())
+        };
+
+        if ui.add_enabled(
+            !scan_busy,
+            egui::Button::new(t("Güncellemeleri Tara", "Scan for Updates"))
+        ).clicked() {
+            if let Ok(mut s) = scan_state.lock() {
+                s.busy = true;
+                s.software = None;
+                s.drivers = None;
+            }
+
+            let ctx = ui.ctx().clone();
+            std::thread::spawn(move || {
+                let sw = crate::swupdate::available_updates();
+                let drv = crate::drvupdate::installed_drivers();
+
+                if let Ok(mut s) = scan_state.lock() {
+                    s.software = Some(sw);
+                    s.drivers = Some(drv);
+                    s.busy = false;
+                }
+
+                ctx.request_repaint();
+            });
+        }
+
+        if scan_busy {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.label(t("Güncellemeler taranıyor...", "Scanning updates..."));
+            });
+        }
+
+        if let Some(result) = software {
+            ui.collapsing(t("Program Güncellemeleri", "Software Updates"), |ui| {
+                match result {
+                    Ok(text) => { ui.label(text); }
+                    Err(e) => { ui.colored_label(c.red, e); }
+                }
+            });
+        }
+
+        if let Some(result) = drivers {
+            ui.collapsing(t("Yüklü Sürücüler", "Installed Drivers"), |ui| {
+                match result {
+                    Ok(text) => { ui.label(text); }
+                    Err(e) => { ui.colored_label(c.red, e); }
+                }
+            });
+        }
+
+        ui.separator();
+
 
         let f = self.ui.prog_filter.to_lowercase();
         if !f.is_empty() {
