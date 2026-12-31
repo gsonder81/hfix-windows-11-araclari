@@ -1116,19 +1116,37 @@ impl App {
 
         if let Some(result) = software {
             ui.collapsing(t("Program Güncellemeleri", "Software Updates"), |ui| {
-                match result {
-                    Ok(text) => { ui.label(text); }
-                    Err(e) => { ui.colored_label(c.red, e); }
-                }
+                egui::ScrollArea::vertical()
+                    .id_source("hfix_software_scroll")
+                    .max_height(260.0)
+                    .show(ui, |ui| {
+                        match result {
+                            Ok(text) => {
+                                ui.label(text);
+                            }
+                            Err(e) => {
+                                ui.colored_label(c.red, e);
+                            }
+                        }
+                    });
             });
         }
 
         if let Some(result) = drivers {
             ui.collapsing(t("Yüklü Sürücüler", "Installed Drivers"), |ui| {
-                match result {
-                    Ok(text) => { ui.label(text); }
-                    Err(e) => { ui.colored_label(c.red, e); }
-                }
+                egui::ScrollArea::vertical()
+                    .id_source("hfix_driver_scroll")
+                    .max_height(320.0)
+                    .show(ui, |ui| {
+                        match result {
+                            Ok(text) => {
+                                ui.label(text);
+                            }
+                            Err(e) => {
+                                ui.colored_label(c.red, e);
+                            }
+                        }
+                    });
             });
         }
 
