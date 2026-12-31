@@ -15,7 +15,16 @@ fn native_scan() -> Vec<DiskInfo> {
     let disks = sysinfo::Disks::new_with_refreshed_list();
 
     disks.iter().map(|disk| DiskInfo {
-        name: disk.name().to_string_lossy().to_string(),
+        name: {
+            let label = disk.name().to_string_lossy().to_string();
+            let mount = disk.mount_point().display().to_string();
+
+            if label.trim().is_empty() {
+                format!("Disk Birimi ({})", mount)
+            } else {
+                format!("{} ({})", label, mount)
+            }
+        },
         media_type: "Volume".to_string(),
         size: crate::fb(disk.total_space() as f64),
         health: "Unknown".to_string(),
