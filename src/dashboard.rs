@@ -199,7 +199,11 @@ pub fn show(
 
             ui.add_space(10.0);
 
-            crate::card(ui).show(ui, |ui| {
+            let hfix_system_card_width = ui.available_width();
+                crate::card(ui).show(ui, |ui| {
+                    ui.set_min_width(
+                        (hfix_system_card_width - 24.0).max(220.0)
+                    );
 
                 let computer = std::env::var("COMPUTERNAME")
                     .unwrap_or_else(|_| "-".to_string());
@@ -332,7 +336,9 @@ pub fn show(
 
             if state.completed {
                 for disk in &state.disks {
+                    let card_width = ui.available_width();
                     crate::card(ui).show(ui, |ui| {
+                        ui.set_min_width((card_width - 24.0).max(220.0));
                         ui.label(
                             RichText::new(&disk.name)
                                 .strong()
