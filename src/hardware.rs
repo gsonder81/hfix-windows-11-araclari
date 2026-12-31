@@ -10,6 +10,18 @@ pub struct DiskInfo {
 }
 
 
+
+fn native_scan() -> Vec<DiskInfo> {
+    let disks = sysinfo::Disks::new_with_refreshed_list();
+
+    disks.iter().map(|disk| DiskInfo {
+        name: disk.name().to_string_lossy().to_string(),
+        media_type: "Volume".to_string(),
+        size: crate::fb(disk.total_space() as f64),
+        health: "Unknown".to_string(),
+    }).collect()
+}
+
 fn fallback_scan() -> Vec<DiskInfo> {
     let output = Command::new("powershell")
         .creation_flags(0x0800_0000)
@@ -22,7 +34,7 @@ fn fallback_scan() -> Vec<DiskInfo> {
         .output();
 
     let Ok(output) = output else {
-        return Vec::new();
+        return native_scan();
     };
 
     if !output.status.success() {
@@ -34,13 +46,13 @@ fn fallback_scan() -> Vec<DiskInfo> {
             String::from_utf8_lossy(&output.stdout)
         );
         let _ = std::fs::write(path, message);
-        return Vec::new();
+        return native_scan();
     }
 
     let text = String::from_utf8_lossy(&output.stdout);
 
     let Ok(value) = serde_json::from_str::<serde_json::Value>(&text) else {
-        return Vec::new();
+        return native_scan();
     };
 
     let items = if let Some(a) = value.as_array() {
