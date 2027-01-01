@@ -1043,87 +1043,137 @@ impl App {
 
     pub(crate) fn updates_tab(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui);
+        let _hfix_update_center_v2 = true;
+
         ui.add_space(12.0);
-        ui.heading(t("Güncelleme Merkezi", "Update Center"));
+
+        ui.heading(
+            egui::RichText::new(
+                t("Güncelleme Merkezi", "Update Center")
+            )
+            .size(26.0)
+            .strong()
+        );
+
+        ui.label(t(
+            "Program ve sürücü güncellemelerini tek yerden yönetin.",
+            "Manage software and driver updates in one place."
+        ));
+
+        ui.add_space(16.0);
 
         let scan_state = self.ui.update_scan.clone();
 
-        let (scan_busy, software, drivers) = {
+        let (scan_busy, software, _drivers) = {
             let s = scan_state.lock().unwrap();
             (s.busy, s.software.clone(), s.drivers.clone())
         };
 
-        if ui.add_enabled(
-            !scan_busy,
-            egui::Button::new(t("Güncellemeleri Tara", "Scan for Updates"))
-        ).clicked() {
-            if let Ok(mut s) = scan_state.lock() {
-                s.busy = true;
-                s.software = None;
-                s.drivers = None;
-            }
+        crate::card(ui).show(ui, |ui| {
+            ui.set_min_width((ui.available_width() - 24.0).max(220.0));
 
-            let ctx = ui.ctx().clone();
-            std::thread::spawn(move || {
-                let sw = crate::swupdate::available_updates();
-                let drv = crate::drvupdate::installed_drivers();
+            ui.heading(t("Güncelleme Durumu", "Update Status"));
 
+            ui.label(t(
+                "Bilgisayarınızdaki güncellenebilir programları kontrol edin.",
+                "Check available software updates."
+            ));
+
+            ui.add_space(8.0);
+
+            if ui.add_enabled(
+                !scan_busy,
+                egui::Button::new(
+                    t("Güncellemeleri Tara", "Scan for Updates")
+                )
+            ).clicked() {
                 if let Ok(mut s) = scan_state.lock() {
-                    s.software = Some(sw);
-                    s.drivers = Some(drv);
-                    s.busy = false;
+                    s.busy = true;
+                    s.software = None;
+                    s.drivers = None;
                 }
 
-                ctx.request_repaint();
-            });
-        }
+                let ctx = ui.ctx().clone();
 
-        if scan_busy {
-            ui.horizontal(|ui| {
-                ui.spinner();
-                ui.label(t("Güncellemeler taranıyor...", "Scanning updates..."));
-            });
-        }
+                std::thread::spawn(move || {
+                    let sw = crate::swupdate::available_updates();
+                    let drv = crate::drvupdate::installed_drivers();
 
-        if let Some(result) = software {
-            ui.collapsing(t("Program Güncellemeleri", "Software Updates"), |ui| {
-                egui::ScrollArea::vertical()
-                    .id_source("hfix_software_scroll")
-                    .max_height(260.0)
-                    .show(ui, |ui| {
-                        match result {
-                            Ok(text) => {
-                                ui.label(text);
-                            }
-                            Err(e) => {
-                                ui.colored_label(c.red, e);
-                            }
-                        }
-                    });
-            });
-        }
+                    if let Ok(mut s) = scan_state.lock() {
+                        s.software = Some(sw);
+                        s.drivers = Some(drv);
+                        s.busy = false;
+                    }
 
-        if let Some(result) = drivers {
-            ui.collapsing(t("Yüklü Sürücüler", "Installed Drivers"), |ui| {
-                egui::ScrollArea::vertical()
-                    .id_source("hfix_driver_scroll")
-                    .max_height(320.0)
-                    .show(ui, |ui| {
-                        match result {
-                            Ok(text) => {
-                                ui.label(text);
-                            }
-                            Err(e) => {
-                                ui.colored_label(c.red, e);
-                            }
-                        }
-                    });
-            });
-        }
+                    ctx.request_repaint();
+                });
+            }
 
-        ui.separator();
+            if scan_busy {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label(t(
+                        "Güncellemeler taranıyor...",
+                        "Scanning for updates..."
+                    ));
+                });
+            }
+        });
 
+        ui.add_space(12.0);
 
+        crate::card(ui).show(ui, |ui| {
+            ui.set_min_width((ui.available_width() - 24.0).max(220.0));
+
+            ui.heading(t(
+                "Program Güncellemeleri",
+                "Software Updates"
+            ));
+
+            match software {
+                Some(Ok(text)) => {
+                    egui::ScrollArea::vertical()
+                        .id_source("hfix_sw_updates_v2")
+                        .max_height(280.0)
+                        .show(ui, |ui| {
+                            ui.label(text);
+                        });
+                }
+                Some(Err(e)) => {
+                    ui.colored_label(c.red, e);
+                }
+                None => {
+                    ui.label(t(
+                        "Henüz güncelleme taraması yapılmadı.",
+                        "No update scan has been performed."
+                    ));
+                }
+            }
+        });
+
+        ui.add_space(12.0);
+
+        crate::card(ui).show(ui, |ui| {
+            ui.set_min_width((ui.available_width() - 24.0).max(220.0));
+
+            ui.heading(t(
+                "Sürücü Güncellemeleri",
+                "Driver Updates"
+            ));
+
+            ui.label(t(
+                "Doğrulanmış sürücü güncellemeleri burada gösterilecek.",
+                "Verified driver updates will appear here."
+            ));
+
+            ui.colored_label(
+                c.orange,
+                t(
+                    "Sürücü güncelleme kontrolü geliştirme aşamasında.",
+                    "Driver update detection is under development."
+                )
+            );
+        });
     }
 
     pub(crate) fn programs_tab(&mut self, ui: &mut egui::Ui) {
