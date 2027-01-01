@@ -35,6 +35,20 @@ jobs:
       - name: Build release EXE
         run: cargo build --release --locked
 
+      - name: Stamp Windows EXE
+        shell: pwsh
+        run: |
+          $exe = "target\release\HFixWin11.exe"
+          $copy = "target\release\HFixWin11-stamped.exe"
+          Copy-Item $exe $copy -Force
+
+          $process = Start-Process $exe -ArgumentList '--damgala', $copy -Wait -PassThru
+          if ($process.ExitCode -ne 0) {
+            throw "EXE icon stamping failed."
+          }
+
+          Move-Item $copy $exe -Force
+
       - name: Verify EXE
         shell: pwsh
         run: |
