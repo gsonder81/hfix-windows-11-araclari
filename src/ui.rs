@@ -1040,39 +1040,10 @@ impl App {
         });
     }
 
-    pub(crate) fn programs_tab(&mut self, ui: &mut egui::Ui) {
+
+    pub(crate) fn updates_tab(&mut self, ui: &mut egui::Ui) {
         let c = pal(ui);
-        let (mut list, busy, loaded, pending, done, stale) = {
-            let s = self.ui.progs.lock().unwrap();
-            (
-                s.list.clone(),
-                s.busy,
-                s.loaded,
-                s.pending.clone(),
-                s.done.clone(),
-                s.last.map_or(true, |t| t.elapsed() > Duration::from_secs(3)),
-            )
-        };
-        // Sekme acikken liste kendiliginden guncel tutulur.
-        if !busy && stale {
-            self.prog_reload(ui.ctx());
-        }
-        ui.ctx().request_repaint_after(Duration::from_secs(2));
-
-        ui.add_space(4.0);
-        ui.label(
-            RichText::new(t("Windows yönetim araçları", "Windows management tools")).strong(),
-        );
-        ui.horizontal_wrapped(|ui| {
-            for (label, target, params) in windows_tools() {
-                if ui.button(label).clicked() {
-                    win::shell_open(target, params);
-                }
-            }
-        });
-        ui.add_space(6.0);
-        ui.separator();
-
+        ui.add_space(12.0);
         ui.heading(t("Güncelleme Merkezi", "Update Center"));
 
         let scan_state = self.ui.update_scan.clone();
@@ -1152,6 +1123,41 @@ impl App {
 
         ui.separator();
 
+
+    }
+
+    pub(crate) fn programs_tab(&mut self, ui: &mut egui::Ui) {
+        let c = pal(ui);
+        let (mut list, busy, loaded, pending, done, stale) = {
+            let s = self.ui.progs.lock().unwrap();
+            (
+                s.list.clone(),
+                s.busy,
+                s.loaded,
+                s.pending.clone(),
+                s.done.clone(),
+                s.last.map_or(true, |t| t.elapsed() > Duration::from_secs(3)),
+            )
+        };
+        // Sekme acikken liste kendiliginden guncel tutulur.
+        if !busy && stale {
+            self.prog_reload(ui.ctx());
+        }
+        ui.ctx().request_repaint_after(Duration::from_secs(2));
+
+        ui.add_space(4.0);
+        ui.label(
+            RichText::new(t("Windows yönetim araçları", "Windows management tools")).strong(),
+        );
+        ui.horizontal_wrapped(|ui| {
+            for (label, target, params) in windows_tools() {
+                if ui.button(label).clicked() {
+                    win::shell_open(target, params);
+                }
+            }
+        });
+        ui.add_space(6.0);
+        ui.separator();
 
         let f = self.ui.prog_filter.to_lowercase();
         if !f.is_empty() {

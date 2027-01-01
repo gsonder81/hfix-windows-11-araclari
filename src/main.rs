@@ -393,11 +393,12 @@ pub enum Tab {
     Settings,
     About,
     Repair,
+    Updates,
 }
 
 impl Tab {
     /// `--tab N` test secenegi bu siraya gore sayar.
-    const ALL: [Tab; 15] = [
+    const ALL: [Tab; 16] = [
         Tab::Procs,
         Tab::Net,
         Tab::Mem,
@@ -413,6 +414,7 @@ impl Tab {
         Tab::About,
         Tab::Repair,
         Tab::Dashboard,
+        Tab::Updates,
     ];
 
     /// Yan menu: (bolum basligi TR, EN, sekmeler).
@@ -420,7 +422,7 @@ impl Tab {
         ("ANA SAYFA", "HOME", &[Tab::Dashboard]),
         ("İZLEME", "MONITOR", &[Tab::Procs, Tab::Net, Tab::Mem]),
         ("HIZLANDIRMA", "SPEED UP", &[Tab::Boost, Tab::Power, Tab::Startup, Tab::Services]),
-        ("BAKIM", "MAINTENANCE", &[Tab::Disk, Tab::Programs, Tab::Repair]),
+        ("BAKIM", "MAINTENANCE", &[Tab::Disk, Tab::Programs, Tab::Updates, Tab::Repair]),
         ("GÜVENLİK", "SECURITY", &[Tab::Risk, Tab::Log]),
         ("PROGRAM", "PROGRAM", &[Tab::Settings, Tab::About]),
     ];
@@ -436,6 +438,7 @@ impl Tab {
             Tab::Risk => lang::t("Risk Analizi", "Risk Analysis"),
             Tab::Disk => lang::t("Disk Temizliği", "Disk Cleanup"),
             Tab::Programs => lang::t("Programlar", "Programs"),
+            Tab::Updates => lang::t("Güncelleme Merkezi", "Update Center"),
             Tab::Power => lang::t("Güç Modu", "Power Mode"),
             Tab::Log => lang::t("İşlem Kaydı", "Activity Log"),
             Tab::Boost => lang::t("Windows Hızlandırma", "Windows Speed-Up"),
@@ -468,6 +471,7 @@ impl Tab {
             ),
             Tab::Services => lang::t("Arka plan servisleri", "Background services"),
             Tab::Disk => lang::t("Gereksiz dosyaları silerek yer açma", "Freeing space by deleting unneeded files"),
+            Tab::Updates => lang::t("Program ve sürücü güncellemeleri", "Software and driver updates"),
             Tab::Programs => lang::t(
                 "Yüklü programları kaldırma ve Windows araçları",
                 "Uninstalling programs, and Windows tools",
@@ -821,6 +825,7 @@ impl App {
                         Tab::Services => "⚙",
                         Tab::Disk => "▥",
                         Tab::Programs => "▦",
+                        Tab::Updates => "↻",
                         Tab::Repair => "✚",
                         Tab::Risk => "◆",
                         Tab::Log => "≡",
@@ -1260,6 +1265,7 @@ impl eframe::App for App {
             Tab::Startup => self.startup_tab(ui),
             Tab::Disk => self.disk_tab(ui),
             Tab::Programs => self.programs_tab(ui),
+            Tab::Updates => self.updates_tab(ui),
             Tab::Power => self.power_tab(ui, &s),
             Tab::Settings => self.settings_tab(ui),
             Tab::About => {
