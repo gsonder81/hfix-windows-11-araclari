@@ -4,52 +4,6 @@ use crate::{
     fb, lang, pal, rate, Snapshot, Tab,
 };
  
-fn metric_card(
-    ui: &mut egui::Ui,
-    title: &str,
-    value: &str,
-    subtitle: &str,
-    progress: Option<f32>,
-    color: Color32,
-) {
-    crate::card(ui).show(ui, |ui| {
-        ui.set_min_width(220.0);
- 
-        ui.label(
-            RichText::new(title)
-                .size(14.0)
-                .weak()
-        );
- 
-        ui.add_space(6.0);
- 
-        ui.label(
-            RichText::new(value)
-                .size(27.0)
-                .strong()
-                .color(color)
-        );
- 
-        ui.add_space(5.0);
- 
-        if let Some(p) = progress {
-            ui.add(
-                egui::ProgressBar::new(p.clamp(0.0, 1.0))
-                    .fill(color)
-                    .desired_width(ui.available_width())
-            );
-        }
- 
-        ui.add_space(4.0);
- 
-        ui.label(
-            RichText::new(subtitle)
-                .size(12.0)
-                .weak()
-        );
-    });
-}
- 
 fn action_button(
     ui: &mut egui::Ui,
     title: &str,
@@ -115,84 +69,6 @@ pub fn show(
  
             ui.add_space(18.0);
  
-            ui.heading(
-                lang::t("Sistem Durumu", "System Status")
-            );
- 
-            ui.add_space(10.0);
- 
-            let cpu = (s.cpu / 100.0).clamp(0.0, 1.0);
- 
-            let memory = if s.mem_total > 0 {
-                (s.mem_used as f32 / s.mem_total as f32)
-                    .clamp(0.0, 1.0)
-            } else {
-                0.0
-            };
- 
-            ui.columns(2, |cols| {
- 
-                metric_card(
-                    &mut cols[0],
-                    "CPU",
-                    &format!("{:.1}%", s.cpu),
-                    &format!("{} MHz", s.freq),
-                    Some(cpu),
-                    crate::heat(colors, s.cpu, 60.0, 85.0),
-                );
- 
-                metric_card(
-                    &mut cols[1],
-                    lang::t("Bellek", "Memory"),
-                    &format!("{:.1}%", memory * 100.0),
-                    &format!(
-                        "{} / {}",
-                        fb(s.mem_used as f64),
-                        fb(s.mem_total as f64)
-                    ),
-                    Some(memory),
-                    crate::heat(
-                        colors,
-                        memory * 100.0,
-                        70.0,
-                        90.0
-                    ),
-                );
-            });
- 
-            ui.add_space(12.0);
- 
-            ui.columns(2, |cols| {
- 
-                metric_card(
-                    &mut cols[0],
-                    lang::t("İndirme", "Download"),
-                    &format!("{}", crate::zero(rate(s.net_down))),
-                    lang::t(
-                        "Anlık ağ indirme hızı",
-                        "Current download speed"
-                    ),
-                    None,
-                    colors.blue,
-                );
- 
-                metric_card(
-                    &mut cols[1],
-                    lang::t("Yükleme", "Upload"),
-                    &format!("{}", crate::zero(rate(s.net_up))),
-                    lang::t(
-                        "Anlık ağ yükleme hızı",
-                        "Current upload speed"
-                    ),
-                    None,
-                    colors.green,
-                );
-            });
- 
-            ui.add_space(20.0);
- 
-
-
             ui.heading(
                 lang::t("Sistem Bilgileri", "System Information")
             );
@@ -517,42 +393,6 @@ pub fn show(
 
             ui.add_space(20.0);
 
-            ui.heading(
-                lang::t("Canlı Performans", "Live Performance")
-            );
- 
-            ui.add_space(8.0);
- 
-            crate::card(ui).show(ui, |ui| {
-                ui.label(
-                    lang::t("İşlemci kullanımı", "CPU Usage")
-                );
- 
-                crate::chart(
-                    ui,
-                    &s.cpu_hist,
-                    colors.blue,
-                    440.0,
-                    65.0
-                );
- 
-                ui.add_space(8.0);
- 
-                ui.label(
-                    lang::t("Bellek kullanımı", "Memory Usage")
-                );
- 
-                crate::chart(
-                    ui,
-                    &s.mem_hist,
-                    colors.green,
-                    440.0,
-                    65.0
-                );
-            });
- 
-            ui.add_space(20.0);
- 
             ui.heading(
                 lang::t("Güvenlik Durumu", "Security Status")
             );
