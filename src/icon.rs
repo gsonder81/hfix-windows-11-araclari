@@ -34,24 +34,51 @@ pub fn rgba(n: usize) -> Vec<u8> {
 
 /// Birim karedeki (0..1) noktanin rengi; simgenin disindaysa None.
 fn pixel(u: f32, v: f32) -> Option<[f32; 3]> {
-    // Yuvarlak koseli kare.
     let (m, rad) = (0.04, 0.22);
     let dx = ((u - 0.5).abs() - (0.5 - m - rad)).max(0.0);
     let dy = ((v - 0.5).abs() - (0.5 - m - rad)).max(0.0);
+
     if dx * dx + dy * dy > rad * rad {
         return None;
     }
-    let white = [255.0, 255.0, 255.0];
-    // "H": iki dikme ve orta cizgi.
-    let stem = |x0: f32| u >= x0 && u <= x0 + 0.13 && (0.24..=0.76).contains(&v);
-    if stem(0.24) || stem(0.63) || ((0.24..=0.76).contains(&u) && (0.44..=0.56).contains(&v)) {
-        return Some(white);
+
+    let blue = [35.0, 165.0, 245.0];
+    let green = [72.0, 225.0, 145.0];
+
+    let left = (0.24..=0.37).contains(&u)
+        && (0.22..=0.78).contains(&v);
+
+    let right = (0.63..=0.76).contains(&u)
+        && (0.22..=0.78).contains(&v);
+
+    let bridge = (0.24..=0.76).contains(&u)
+        && (0.44..=0.56).contains(&v);
+
+    if left || right || bridge {
+        let mix = u.clamp(0.0, 1.0);
+        return Some([
+            blue[0] * (1.0 - mix) + green[0] * mix,
+            blue[1] * (1.0 - mix) + green[1] * mix,
+            blue[2] * (1.0 - mix) + green[2] * mix,
+        ]);
     }
-    // Ustten alta hafif koyulasan mavi.
-    Some([30.0 - 12.0 * v, 126.0 - 34.0 * v, 222.0 - 40.0 * v])
+
+    let border = u < 0.075
+        || u > 0.925
+        || v < 0.075
+        || v > 0.925;
+
+    if border {
+        return Some([25.0, 105.0, 165.0]);
+    }
+
+    Some([
+        18.0 + 8.0 * (1.0 - v),
+        24.0 + 12.0 * (1.0 - v),
+        35.0 + 18.0 * (1.0 - v),
+    ])
 }
 
-/// Birden cok boyut iceren .ico dosyasi (32 bit BMP girdileri).
 pub fn ico() -> Vec<u8> {
     let sizes = [16usize, 24, 32, 48, 64, 256];
     let images: Vec<Vec<u8>> = sizes.iter().map(|&n| bmp_entry(n)).collect();

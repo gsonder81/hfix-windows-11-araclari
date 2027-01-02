@@ -844,9 +844,31 @@ impl App {
                     if self.tab == *t {
                         text = text.color(crate::accent()).strong();
                     }
-                    if ui.selectable_label(self.tab == *t, text).on_hover_text(t.hint()).clicked() {
-                        self.tab = *t;
-                    }
+                    let selected = self.tab == *t;
+
+                      let response = ui.scope(|ui| {
+                          let dark = ui.visuals().dark_mode;
+
+                          ui.visuals_mut().selection.bg_fill = if dark {
+                              Color32::from_rgb(35, 74, 116)
+                          } else {
+                              Color32::from_rgb(208, 230, 252)
+                          };
+
+                          ui.visuals_mut().selection.stroke =
+                              egui::Stroke::new(
+                                  1.0,
+                                  Color32::from_rgb(65, 155, 245)
+                              );
+
+                          ui.add(
+                              egui::SelectableLabel::new(selected, text)
+                          )
+                      }).inner.on_hover_text(t.hint());
+
+                      if response.clicked() {
+                          self.tab = *t;
+                      }
                 }
             }
             ui.add_space(if short { 6.0 } else { 16.0 });
@@ -1397,10 +1419,24 @@ pub fn sort_header(
 
 /// Sekmelerde kullanilan cerceveli kart.
 pub fn card(ui: &egui::Ui) -> egui::Frame {
+    let dark = ui.visuals().dark_mode;
+
     egui::Frame::group(ui.style())
-        .fill(ui.visuals().faint_bg_color)
-        .rounding(8.0)
-        .inner_margin(12.0)
+        .fill(if dark {
+            Color32::from_rgb(29, 34, 43)
+        } else {
+            Color32::from_rgb(248, 250, 253)
+        })
+        .stroke(egui::Stroke::new(
+            1.0,
+            if dark {
+                Color32::from_rgb(53, 65, 82)
+            } else {
+                Color32::from_rgb(214, 222, 233)
+            },
+        ))
+        .rounding(12.0)
+        .inner_margin(16.0)
 }
 
 /// Parcalari (oran, renk) yan yana cizen yatay cubuk.
@@ -1428,9 +1464,15 @@ pub fn accent() -> Color32 {
 
 /// Dolu renkli, belirgin ana eylem dugmesi.
 pub fn primary(text: &str) -> egui::Button<'_> {
-    egui::Button::new(RichText::new(text).strong().color(Color32::WHITE))
-        .fill(accent())
-        .min_size(egui::vec2(0.0, 32.0))
+    egui::Button::new(
+        RichText::new(text)
+            .size(15.0)
+            .strong()
+            .color(Color32::WHITE)
+    )
+    .fill(Color32::from_rgb(30, 118, 210))
+    .rounding(10.0)
+    .min_size(egui::vec2(0.0, 38.0))
 }
 
 pub fn heat(c: Pal, v: f32, warn: f32, bad: f32) -> Color32 {

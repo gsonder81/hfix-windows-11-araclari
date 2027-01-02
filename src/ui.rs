@@ -1136,7 +1136,11 @@ impl App {
                         .id_source("hfix_sw_updates_v2")
                         .max_height(280.0)
                         .show(ui, |ui| {
-                            ui.label(text);
+                            ui.label(
+                                  egui::RichText::new(text)
+                                      .monospace()
+                                      .size(12.0)
+                              ); // hfix_sw_monospace
                         });
                 }
                 Some(Err(e)) => {
